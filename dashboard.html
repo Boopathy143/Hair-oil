@@ -32,6 +32,10 @@ button:disabled{opacity:0.6;cursor:not-allowed;}
  top:12px;
  background:#dc2626;
 }
+ .logo img{
+ width:80px;
+ margin-bottom:10px;
+}
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -40,7 +44,9 @@ button:disabled{opacity:0.6;cursor:not-allowed;}
 <body>
 
 <header>
-SAMPLE CONTROL SYSTEM
+<div class="logo">
+  <img src="./logo.png" alt="Logo">
+</div>
 <button class="logout-btn" onclick="logout()">Logout</button>
 </header>
 
