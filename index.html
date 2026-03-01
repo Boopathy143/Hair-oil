@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Login</title>
+<title>Login - Sample Control System</title>
 
 <style>
 body{
@@ -14,15 +14,33 @@ body{
  align-items:center;
  height:100vh;
 }
+
 .card{
  background:white;
  padding:25px;
  width:90%;
  max-width:350px;
- border-radius:10px;
- box-shadow:0 4px 10px rgba(0,0,0,0.1);
+ border-radius:12px;
+ box-shadow:0 4px 12px rgba(0,0,0,0.1);
+ text-align:center;
 }
-h2{text-align:center;margin-bottom:20px;}
+
+.logo img{
+ width:80px;
+ margin-bottom:10px;
+}
+
+.title{
+ font-size:18px;
+ font-weight:bold;
+ margin-bottom:15px;
+ color:#1e293b;
+}
+
+h2{
+ margin-bottom:20px;
+}
+
 input{
  width:100%;
  padding:10px;
@@ -30,6 +48,7 @@ input{
  border-radius:6px;
  border:1px solid #ccc;
 }
+
 button{
  width:100%;
  padding:10px;
@@ -40,21 +59,58 @@ button{
  font-weight:bold;
  cursor:pointer;
 }
+
+button:hover{
+ background:#1e40af;
+}
+
+.links{
+ margin-top:15px;
+ font-size:14px;
+}
+
+.links a{
+ color:#2563eb;
+ text-decoration:none;
+ cursor:pointer;
+}
+
+.links a:hover{
+ text-decoration:underline;
+}
 </style>
 </head>
 
 <body>
 
 <div class="card">
+
+<div class="logo">
+  <img src="./logo.png" alt="Logo">
+</div>
+
+<div class="title">SAMPLE CONTROL SYSTEM</div>
+
 <h2>Login</h2>
 
 <input type="email" id="email" placeholder="Email">
 <input type="password" id="password" placeholder="Password">
 
 <button onclick="login()">Login</button>
+
+<div class="links">
+ <p><a href="signup.html">Create New Account</a></p>
+ <p><a onclick="forgotPassword()">Forgot Password?</a></p>
+</div>
+
 </div>
 
 <script>
+
+// If already logged in, go to dashboard
+if(localStorage.getItem("userEmail")){
+ window.location.href="dashboard.html";
+}
 
 function login(){
 
@@ -66,12 +122,22 @@ function login(){
   return;
  }
 
- // You can later connect real verification
- // For now simple login store
-
+ // Simple login (you can later connect to backend)
  localStorage.setItem("userEmail",email);
 
  window.location.href="dashboard.html";
+}
+
+function forgotPassword(){
+
+ const email = prompt("Enter your registered email:");
+
+ if(!email){
+   alert("Email required");
+   return;
+ }
+
+ alert("Password reset feature will be added via OTP soon.");
 }
 
 </script>
