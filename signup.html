@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>BluPolymer Signup</title>
+<style>
+body{display:flex;justify-content:center;align-items:center;height:100vh;background:#0f2027;font-family:Arial}
+.box{background:white;padding:30px;border-radius:10px;width:350px;text-align:center;position:relative}
+input{width:100%;padding:10px;margin:10px 0}
+button{width:100%;padding:10px;background:#28a745;color:white;border:none;cursor:pointer}
+.loader{
+position:absolute;top:0;left:0;width:100%;height:100%;
+background:rgba(255,255,255,0.8);
+display:none;justify-content:center;align-items:center;
+font-weight:bold;font-size:18px;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+<div class="loader" id="loader">Loading...</div>
+
+<img src="logo.png" width="150"><br><br>
+<h3>Create Account</h3>
+
+<div id="signupSection">
+<input type="text" id="firstName" placeholder="First Name">
+<input type="text" id="lastName" placeholder="Last Name">
+<input type="email" id="email" placeholder="Email">
+<input type="password" id="password" placeholder="Password (Min 8 + 1 Upper + 1 Number + 1 Symbol)">
+<button onclick="signup()">Send OTP</button>
+</div>
+
+<div id="otpSection" style="display:none;">
+<h4>Enter OTP</h4>
+<input type="text" id="otp" placeholder="6 digit OTP">
+<button onclick="verifyOtp()">Verify OTP</button>
+</div>
+
+<p><a href="index.html">Back to Login</a></p>
+
+</div>
+
+<script>
+const API="https://script.google.com/macros/s/AKfycbwGwFCEXsa0cRaW6moFzCuKdoJCyvnXDqac9yoLNZYvuUrgw81pI1GXHL2eOzrymJws/exec";
+
+function strongPassword(p){
+return /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$/.test(p);
+}
+
+function signup(){
+const loader=document.getElementById("loader");
+const firstName=document.getElementById("firstName").value.trim();
+const lastName=document.getElementById("lastName").value.trim();
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+
+if(!firstName||!lastName||!email||!password){
+alert("Fill all fields");
+return;
+}
+
+if(!strongPassword(password)){
+alert("Password must contain 8+ chars, uppercase, number & symbol");
+return;
+}
+
+loader.style.display="flex";
+
+fetch(API,{
+method:"POST",
+body:JSON.stringify({
+action:"signup",
+firstName:firstName,
+lastName:lastName,
+email:email,
+password:password
+})
+})
+.then(r=>r.json())
+.then(d=>{
+loader.style.display="none";
+
+if(d.status==="otpSent"){
+document.getElementById("signupSection").style.display="none";
+document.getElementById("otpSection").style.display="block";
+}
+else if(d.status==="exists"){
+alert("Email already registered");
+}
+});
+}
+
+function verifyOtp(){
+const loader=document.getElementById("loader");
+const email=document.getElementById("email").value.trim();
+const otp=document.getElementById("otp").value.trim();
+
+loader.style.display="flex";
+
+fetch(API,{
+method:"POST",
+body:JSON.stringify({
+action:"verifyOtp",
+email:email,
+otp:otp
+})
+})
+.then(r=>r.json())
+.then(d=>{
+loader.style.display="none";
+
+if(d.status==="verified"){
+alert("Account verified. Login now.");
+window.location="index.html";
+}
+else{
+alert("Invalid or expired OTP");
+}
+});
+}
+</script>
+
+</body>
+</html>
