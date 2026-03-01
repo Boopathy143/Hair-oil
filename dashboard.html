@@ -340,18 +340,14 @@ function exportExcel(){
 }
 function downloadPDF(){
 
-  if (!window.jspdf) {
-    alert("PDF library not loaded");
-    return;
-  }
-
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
 
   let y = 20;
 
+  // Title
   doc.setFontSize(16);
-  doc.text("Oil Summary Report", 70, y);
+  doc.text("Oil Summary Report", 60, y);
   y += 15;
 
   const summary = document.getElementById("oilSummary");
@@ -361,25 +357,64 @@ function downloadPDF(){
     return;
   }
 
-  // Get only visible lines
+  // Extract data properly
   const lines = summary.innerText
-      .split("\n")
-      .map(l => l.trim())
-      .filter(l => l !== "");
+    .split("\n")
+    .map(l => l.trim())
+    .filter(l => l !== "");
 
   doc.setFontSize(12);
 
   lines.forEach(line => {
-      if(y > 280){
-          doc.addPage();
-          y = 20;
+
+    if(y > 270){
+      doc.addPage();
+      y = 20;
+    }
+
+    // ACTIVE TOTAL BLOCK
+    if(line.includes("Total Active Oil")){
+      doc.setFillColor(198, 239, 206); // light green
+      doc.rect(15, y-5, 180, 10, "F");
+      doc.setFont(undefined, "bold");
+      doc.text(line, 20, y);
+      doc.setFont(undefined, "normal");
+      y += 12;
+    }
+
+    // SCRAP TOTAL BLOCK
+    else if(line.includes("Total Scrap Oil")){
+      doc.setFillColor(244, 204, 204); // light red
+      doc.rect(15, y-5, 180, 10, "F");
+      doc.setFont(undefined, "bold");
+      doc.text(line, 20, y);
+      doc.setFont(undefined, "normal");
+      y += 12;
+    }
+
+    // BRAND + KG ROW
+    else if(line.includes("KG")){
+
+      const parts = line.split("KG");
+      const brand = parts[0].trim();
+      const kg = line.match(/[\d.]+/g);
+
+      if(kg){
+        doc.text(brand.replace(/[0-9.]/g,"").trim(), 20, y);
+        doc.text(kg[0] + " KG", 180, y, { align: "right" });
+        y += 8;
       }
-      doc.text(line, 15, y);
+    }
+
+    else{
+      doc.text(line, 20, y);
       y += 8;
+    }
+
   });
 
   doc.save("Oil_Summary_Report.pdf");
-}
+       }
 loadData();
 
 </script>
